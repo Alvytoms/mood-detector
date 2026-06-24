@@ -1,0 +1,172 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.mood-widget {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 100px;
+  height: 100px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  z-index: 999999;
+  user-select: none;
+  transition: box-shadow 0.3s ease;
+}
+
+.mood-widget:hover {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+}
+
+.mood-widget.dragging {
+  cursor: grabbing;
+  opacity: 0.9;
+}
+
+.emoji-container {
+  font-size: 50px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+
+/* POSITIVE MOOD - LAUGHING ANIMATION */
+.mood-widget.positive .emoji-container {
+  animation: laugh 0.6s infinite;
+}
+
+@keyframes laugh {
+  0%, 100% { transform: translateX(0) scaleY(1); }
+  25% { transform: translateX(-3px) scaleY(1.05); }
+  50% { transform: translateX(3px) scaleY(1.05); }
+  75% { transform: translateX(-3px) scaleY(1.05); }
+}
+
+/* NEGATIVE MOOD - CRYING ANIMATION WITH TEARS */
+.mood-widget.negative .emoji-container {
+  animation: none;
+}
+
+.tears-container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tear {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: #64B5F6;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tear.left-eye {
+  left: 35%;
+  top: 30%;
+  animation: fall 1.5s linear infinite;
+}
+
+.tear.right-eye {
+  right: 35%;
+  top: 30%;
+  animation: fall 1.5s linear 0.3s infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+}
+
+/* NEUTRAL MOOD - NO ANIMATION */
+.mood-widget.neutral .emoji-container {
+  animation: none;
+}
+
+/* WIDGET INFO STYLING */
+.widget-info {
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  white-space: nowrap;
+  font-size: 12px;
+  color: #333;
+  pointer-events: none;
+  z-index: 1000000;
+}
+
+.widget-info p {
+  margin: 2px 0;
+  font-weight: bold;
+}
+
+#score-display {
+  font-size: 11px;
+  color: #666;
+}
+
+/* DIFFERENT COLORS FOR MOODS */
+.mood-widget.positive {
+  background: #E8F5E9;
+  border: 2px solid #4CAF50;
+}
+
+.mood-widget.negative {
+  background: #FFEBEE;
+  border: 2px solid #f44336;
+}
+
+.mood-widget.neutral {
+  background: #E3F2FD;
+  border: 2px solid #2196F3;
+}
+
+/* TOGGLE BUTTON STYLING */
+.mood-widget.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 480px) {
+  .mood-widget {
+    bottom: 10px;
+    right: 10px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .emoji-container {
+    font-size: 40px;
+    height: 50px;
+  }
+
+  .widget-info {
+    font-size: 10px;
+    padding: 6px 10px;
+  }
+}

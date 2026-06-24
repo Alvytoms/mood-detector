@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Detector Floating</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: transparent;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+      width: 100px;
+      height: 100px;
+    }
+
+    .mood-widget {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 50%;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+      transition: box-shadow 0.3s ease;
+      border: 2px solid #2196F3;
+    }
+
+    .mood-widget:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    }
+
+    .mood-widget.dragging {
+      cursor: grabbing;
+      opacity: 0.9;
+    }
+
+    .emoji-container {
+      font-size: 50px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 60px;
+    }
+
+    /* LAUGHING ANIMATION */
+    .mood-widget.positive .emoji-container {
+      animation: laugh 0.6s infinite;
+    }
+
+    @keyframes laugh {
+      0%, 100% { transform: translateX(0) scaleY(1); }
+      25% { transform: translateX(-3px) scaleY(1.05); }
+      50% { transform: translateX(3px) scaleY(1.05); }
+      75% { transform: translateX(-3px) scaleY(1.05); }
+    }
+
+    /* CRYING WITH TEARS */
+    .tears-container {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tear {
+      position: absolute;
+      width: 4px;
+      height: 8px;
+      background: #64B5F6;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .tear.left-eye {
+      left: 32%;
+      top: 32%;
+      animation: fall 1.5s linear infinite;
+    }
+
+    .tear.right-eye {
+      right: 32%;
+      top: 32%;
+      animation: fall 1.5s linear 0.3s infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10px);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(30px);
+        opacity: 0;
+      }
+    }
+
+    /* WIDGET INFO TOOLTIP */
+    .widget-info {
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 8px 12px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      border: 1px solid #ddd;
+      white-space: nowrap;
+      font-size: 12px;
+      color: #333;
+      pointer-events: none;
+      z-index: 1000000;
+    }
+
+    .widget-info p {
+      margin: 3px 0;
+      font-weight: bold;
+    }
+
+    #score-display {
+      font-size: 11px;
+      color: #666;
+      font-weight: normal;
+    }
+
+    /* MOOD COLORS */
+    .mood-widget.positive {
+      background: #E8F5E9;
+      border-color: #4CAF50;
+    }
+
+    .mood-widget.negative {
+      background: #FFEBEE;
+      border-color: #f44336;
+    }
+
+    .mood-widget.neutral {
+      background: #E3F2FD;
+      border-color: #2196F3;
+    }
+  </style>
+</head>
+<body>
+  <div id="mood-floating-widget" class="mood-widget">
+    <div id="mood-emoji" class="emoji-container">
+      😐
+      <div id="tears-container" class="tears-container"></div>
+    </div>
+    <div id="widget-info" class="widget-info" style="display: none;">
+      <p id="mood-display">Neutral</p>
+      <p id="score-display">Score: 0</p>
+    </div>
+  </div>
+
+  <script>
+    class FloatingMoodWidget {
+      constructor() {
+        this.widget = document.getElementById('mood-floating-widget');
+        this.emoji = document.getElementById('mood-emoji');
+        this.tearsContainer = document.getElementById('tears-container');
+        this.moodDisplay = document.getElementById('mood-display');
+        this.scoreDisplay = document.getElementById('score-display');
+        this.widgetInfo = document.getElementById('widget-info');
+        
+        this.isDragging = false;
+        this.offsetX = 0;
+        this.offsetY = 0;
+        this.currentMood = 'neutral';
+        this.currentScore = 0;
+        
+        this.init();
+      }
+
+      init() {
+        this.setupDragging();
+        this.setupHover();
+        this.startMoodUpdates();
+        this.createTears();
+      }
+
+      // SETUP DRAGGING (COMMUNICATE WITH PARENT)
+      setupDragging() {
+        this.widget.addEventListener('mousedown', (e) => {
+          this.isDragging = true;
+          this.widget.classList.add('dragging');
+          
+          const rect = this.widget.getBoundingClientRect();
+          this.offsetX = e.clientX - rect.left;
+          this.offsetY = e.clientY - rect.top;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!this.isDragging) return;
+
+          let x = e.clientX - this.offsetX;
+          let y = e.clientY - this.offsetY;
+
+          // Keep in viewport
+          x = Math.max(0, Math.min(x, window.innerWidth - 100));
+          y = Math.max(0, Math.min(y, window.innerHeight - 100));
+
+          // Send position to parent window
+          window.parent.postMessage({
+            type: 'moodWidgetPosition',
+            x: x,
+            y: y
+          }, '*');
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (this.isDragging) {
+            this.isDragging = false;
+            this.widget.classList.remove('dragging');
+            
+            // Save position
+            const rect = this.widget.getBoundingClientRect();
+            chrome.storage.local.set({
+              widgetPosition: {
+                x: rect.left,
+                y: rect.top
+              }
+            });
+          }
+        });
+      }
+
+      // SHOW INFO ON HOVER
+      setupHover() {
+        this.widget.addEventListener('mouseenter', () => {
+          this.widgetInfo.style.display = 'block';
+        });
+
+        this.widget.addEventListener('mouseleave', () => {
+          this.widgetInfo.style.display = 'none';
+        });
+      }
+
+      // CREATE TEARS
+      createTears() {
+        const leftTear = document.createElement('div');
+        leftTear.className = 'tear left-eye';
+        this.tearsContainer.appendChild(leftTear);
+
+        const rightTear = document.createElement('div');
+        rightTear.className = 'tear right-eye';
+        this.tearsContainer.appendChild(rightTear);
+      }
+
+      // UPDATE MOOD IN REAL TIME
+      startMoodUpdates() {
+        setInterval(() => {
+          chrome.storage.local.get(['sentiment', 'score'], (data) => {
+            const mood = data.sentiment || 'neutral';
+            const score = data.score || 0;
+
+            if (mood !== this.currentMood || score !== this.currentScore) {
+              this.updateMood(mood, score);
+              this.currentMood = mood;
+              this.currentScore = score;
+            }
+          });
+        }, 2000);
+      }
+
+      // UPDATE MOOD AND ANIMATIONS
+      updateMood(mood, score) {
+        this.widget.classList.remove('positive', 'negative', 'neutral');
+        this.widget.classList.add(mood);
+
+        if (mood === 'positive') {
+          this.emoji.textContent = '😂';
+        } else if (mood === 'negative') {
+          this.emoji.textContent = '😢';
+        } else {
+          this.emoji.textContent = '😐';
+        }
+
+        this.moodDisplay.textContent = mood.charAt(0).toUpperCase() + mood.slice(1);
+        this.scoreDisplay.textContent = `Score: ${score}`;
+
+        if (mood === 'negative') {
+          this.tearsContainer.style.display = 'block';
+        } else {
+          this.tearsContainer.style.display = 'none';
+        }
+      }
+    }
+
+    // START WIDGET
+    new FloatingMoodWidget();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Mood Detector Pro",
+  "version": "3.0",
+  "description": "Advanced emotion detection with AI-powered sentiment analysis",
+  "icons": {
+    "16": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": [
+    "https://api-inference.huggingface.co/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Mood Detector",
+    "default_icon": "icon.png"
+  },
+  "content_scripts": [{
+    "matches": ["<all_urls>"],
+    "js": ["category-detector.js", "emotion-analyzer.js", "content-script.js"],
+    "run_at": "document_start"
+  }]
+}

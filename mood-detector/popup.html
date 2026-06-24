@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      width: 340px;
+      height: auto;
+      background: transparent;
+      border: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      width: 340px;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: none;
+    }
+
+    .container {
+      background: #222;
+      border-radius: 0px;
+      padding: 40px 30px;
+      width: 100%;
+      margin: 0;
+      box-shadow: none;
+      text-align: center;
+      border: none;
+    }
+
+    .title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 25px;
+      letter-spacing: 1px;
+    }
+
+    .emoji-display {
+      font-size: 100px;
+      margin: 15px 0;
+      line-height: 1;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+
+    .message {
+      font-size: 16px;
+      color: #888;
+      font-weight: 600;
+      margin: 25px 0;
+      line-height: 1.6;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .divider {
+      height: 2px;
+      background: #333;
+      margin: 25px 0;
+    }
+
+    .toggle-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      color: #ccc;
+      font-weight: 500;
+      flex: 1;
+      text-align: left;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 52px;
+      height: 30px;
+      background: #444;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+      border: none;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.active {
+      background: #666;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      background: white;
+      border-radius: 50%;
+      top: 2px;
+      left: 2px;
+      transition: left 0.3s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .toggle-switch.active::after {
+      left: 24px;
+    }
+
+    .footer {
+      font-size: 12px;
+      color: #555;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="title">Mood Detector Pro</div>
+    <div class="emoji-display" id="emoji">😐</div>
+    <div class="message" id="message">Analyzing your mood...</div>
+    
+    <div class="divider"></div>
+    
+    <div class="toggle-section">
+      <label class="toggle-label">Turn off emoji on this site</label>
+      <button class="toggle-switch" id="disableToggle"></button>
+    </div>
+    
+    <div class="footer">Toggle to disable on this website</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
