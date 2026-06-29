@@ -1,4 +1,4 @@
-# Mood Detector Pro
+# Mood Detector
 
 Advanced emotion detection Chrome extension with AI-powered sentiment analysis.
 
